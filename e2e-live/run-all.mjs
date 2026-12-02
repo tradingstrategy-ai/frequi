@@ -22,8 +22,8 @@ const SETTLE_LIMIT_S = 45;
 const OVERLAY_LIMIT_S = 190;
 /** Closed trades clicked per NT bot on the Chart, beside every open one. */
 const CLOSED_PER_BOT = 3;
-/** Longest the Chart page may take to draw its first chart (a slow bot's cold candle read). */
-const CHART_WAIT_MS = 30_000;
+/** Longest the Chart page may take to draw its first chart (a cold Apex read took >30 s). */
+const CHART_WAIT_MS = 60_000;
 /** Pages visited per bot. */
 const PAGES = ['/trade', '/graph', '/balance', '/open_trades', '/trade_history', '/pairlist', '/logs'];
 /** Compare tabs (route path -> name). */
