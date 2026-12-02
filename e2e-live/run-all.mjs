@@ -227,6 +227,13 @@ async function compareForBot(browser, cbot) {
               break;
             }
           }
+          const validation = page.getByTestId('report-verdict-NOT_VALIDATED');
+          if (await validation.count()) {
+            const details = validation.getByTestId('report-validation-details');
+            if (!(await details.count()) || (await details.evaluate((node) => node.open))) {
+              expectation = 'validation details were not collapsed';
+            }
+          }
         }
         const key = contentKey(main, labels);
         if (!sleeve.id) allKeys[tab] = key;

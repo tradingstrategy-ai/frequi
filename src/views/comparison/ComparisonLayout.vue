@@ -327,8 +327,20 @@ watch(
       class="text-start"
       :data-testid="`report-verdict-${verdict.code}`"
       :title="verdict.title"
-      :description="verdict.note"
-    />
+    >
+      <template #description>
+        <template v-if="verdict.code === 'NOT_VALIDATED'">
+          <p>These metrics are for inspection only until the report passes validation.</p>
+          <details class="mt-1" data-testid="report-validation-details">
+            <summary class="cursor-pointer text-primary underline">Why validation failed</summary>
+            <p class="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words">
+              {{ verdict.note }}
+            </p>
+          </details>
+        </template>
+        <p v-else>{{ verdict.note }}</p>
+      </template>
+    </UAlert>
     <UAlert
       v-if="versions"
       :color="versions.coversFullHistory ? 'info' : 'warning'"
