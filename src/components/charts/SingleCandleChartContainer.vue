@@ -198,7 +198,7 @@ function retryEmptyCandles() {
 }
 
 watch(
-  () => [props.pair, props.timeframe],
+  () => [botStore.selectedBot, props.pair, props.timeframe, props.strategyKey],
   () => {
     emptyCandleRetries.value = 0;
   },
