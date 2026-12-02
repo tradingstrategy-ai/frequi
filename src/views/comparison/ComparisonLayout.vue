@@ -66,6 +66,12 @@ const reportWindowText = computed(() => {
   return window ? `${window.start} to ${window.end}` : '';
 });
 const verdicts = computed(() => reportVerdicts(comparisonStore.report));
+const displayStatus = computed(() =>
+  comparisonStore.report?.status === 'SUCCESS' &&
+  verdicts.value.some((verdict) => verdict.code === 'NOT_VALIDATED')
+    ? 'Metrics available · NOT VALIDATED'
+    : comparisonStore.report?.status,
+);
 const caveats = computed(() => reportCaveats(comparisonStore.report));
 const annotationText = computed(() =>
   caveats.value.map(({ code, note }) => `${code}: ${note}`).join(' · '),
@@ -236,7 +242,7 @@ watch(
           >
         </p>
         <p v-if="comparisonStore.report" class="text-sm text-surface-500">
-          {{ comparisonStore.report.status }} · generated {{ reportAge }}
+          {{ displayStatus }} · generated {{ reportAge }}
           <template v-if="generatedAtUtc"> · as of {{ generatedAtUtc }} UTC</template>
           <template v-if="comparisonStore.report.report_date">
             · report date {{ comparisonStore.report.report_date }}</template

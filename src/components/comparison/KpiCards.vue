@@ -44,7 +44,7 @@ const cards = computed(() => {
     {
       label: 'Match Rate',
       live: formatMetric(props.matchSummary.match_rate_pct, 'percent'),
-      bt: 'N/A',
+      bt: undefined,
     },
   ];
 });
@@ -55,8 +55,13 @@ const cards = computed(() => {
     <UCard v-for="card in cards" :key="card.label">
       <div class="text-lg font-semibold mb-2">{{ card.label }}</div>
       <div class="flex flex-col gap-1 text-start">
-        <div><span class="text-surface-500">Live:</span> {{ card.live }}</div>
-        <div><span class="text-surface-500">Backtest:</span> {{ card.bt }}</div>
+        <div v-if="card.bt === undefined">
+          <span class="text-surface-500">Live/backtest matches:</span> {{ card.live }}
+        </div>
+        <template v-else>
+          <div><span class="text-surface-500">Live:</span> {{ card.live }}</div>
+          <div><span class="text-surface-500">Backtest:</span> {{ card.bt }}</div>
+        </template>
       </div>
     </UCard>
   </div>

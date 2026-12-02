@@ -233,6 +233,12 @@ async function compareForBot(browser, cbot) {
             if (!(await details.count()) || (await details.evaluate((node) => node.open))) {
               expectation = 'validation details were not collapsed';
             }
+            if (!main.includes('Metrics available · NOT VALIDATED')) {
+              expectation = 'render status hides validation verdict';
+            }
+          }
+          if (!/Match Rate\s+Live\/backtest matches:\s*\d/.test(main)) {
+            expectation = 'match rate was shown as a two-sided metric';
           }
         }
         const key = contentKey(main, labels);
