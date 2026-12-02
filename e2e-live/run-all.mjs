@@ -287,13 +287,13 @@ async function chartTrade(page, errors, bot, sleeves, id, trade) {
     while ((Date.now() - start) / 1000 < OVERLAY_LIMIT_S) {
       note = (await page.locator('[data-testid="overlay-note"]').first().innerText().catch(() => '')).trim();
       const forThisTrade = !wanted || normalize(note.split(' indicators')[0]) === wanted;
-      if (/config|recorded live/.test(note) && forThisTrade) break;
+      if (/config|recorded live|declares no chart overlays/.test(note) && forThisTrade) break;
       await page.waitForTimeout(1000);
     }
     const seconds = (Date.now() - start) / 1000;
     const chosen = (await page.locator('[data-testid="chart-strategy-selector"]').first().innerText().catch(() => '')).trim();
     let expectation = '';
-    if (!/config|recorded live/.test(note)) expectation = `no indicators (${note || 'no note'})`;
+    if (!/config|recorded live|declares no chart overlays/.test(note)) expectation = `no indicators (${note || 'no note'})`;
     else if (wanted && normalize(note.split(' indicators')[0]) !== wanted) expectation = `indicators of another strategy (${note}) for a ${trade.strategy} trade`;
     if (/defaults/.test(note)) expectation = `default parameters (${note})`;
     if (trade && sleeves.length > 1) {
@@ -354,7 +354,7 @@ if (ONLY.has('pages')) {
   await context.close();
 }
 if (ONLY.has('compare')) {
-  const wanted = new Set(bots.map((b) => b.slug));
+  const wanted = new Set(bots.map((b) => b.id));
   await pool(comparison.filter((c) => !process.env.BOTS || wanted.has(c.bot_id)), (c) => compareForBot(browser, c));
 }
 if (ONLY.has('chart')) {
