@@ -220,6 +220,14 @@ async function compareForBot(browser, cbot) {
         if (main.trim().length < 30) expectation = 'empty';
         if (status === 'NOT_VALIDATED' && tab === 'overview' && !/NOT VALIDATED|not validated|withheld/i.test(main)) expectation = 'NOT_VALIDATED not shown';
         if (status === 'MISSING' && tab === 'overview' && !/no (daily )?report|missing|not available|No report/i.test(main)) expectation = 'MISSING report not explained';
+        if (cbot.bot_id === 'aster-multi-strat' && !sleeve.id && tab === 'overview') {
+          for (const label of ['Total Profit', 'Win Rate', 'Sharpe', 'Max Drawdown', 'Profit Factor']) {
+            if (!new RegExp(`${label}\\s+Live:\\s*-?\\d[^\\n]*\\s+Backtest:\\s*-?\\d`).test(main)) {
+              expectation = `${label} live/backtest values missing`;
+              break;
+            }
+          }
+        }
         const key = contentKey(main, labels);
         if (!sleeve.id) allKeys[tab] = key;
         else if (STRATEGY_TABS.has(tab) && status === 'SUCCESS' && allKeys[tab] === key) expectation = 'same content as All strategies';
