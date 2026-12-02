@@ -52,6 +52,11 @@ const datasetLoadedColumns = computed(() =>
 );
 
 const hasDataset = computed(() => dataset.value && dataset.value.data.length > 0);
+/** A live bot can briefly answer with zero candles while its analyzed frame is rebuilt. */
+const EMPTY_CANDLE_RETRY_LIMIT = 3;
+/** Space retries so an empty but healthy pair does not repeatedly load the bot. */
+const EMPTY_CANDLE_RETRY_DELAY_MS = 5_000;
+const emptyCandleRetries = ref(0);
 const isLoadingDataset = computed((): boolean => {
   if (props.historicView) {
     return botStore.activeBot.historyStatus === LoadingStatus.loading;
@@ -70,7 +75,9 @@ const noDatasetText = computed((): string => {
     case LoadingStatus.loading:
       return 'Loading...';
     case LoadingStatus.success:
-      return 'No data available';
+      return emptyCandleRetries.value < EMPTY_CANDLE_RETRY_LIMIT
+        ? 'Waiting for candle data...'
+        : 'No data available';
     case LoadingStatus.error:
       return 'Failed to load data';
     default:
@@ -184,6 +191,40 @@ function refreshIfNecessary() {
     refresh();
   }
 }
+
+function retryEmptyCandles() {
+  emptyCandleRetries.value = 0;
+  refresh();
+}
+
+watch(
+  () => [props.pair, props.timeframe],
+  () => {
+    emptyCandleRetries.value = 0;
+  },
+);
+
+watch(
+  () => [dataset.value?.data.length, isLoadingDataset.value, botStore.activeBot.candleDataStatus],
+  (_value, _oldValue, onCleanup) => {
+    if (
+      props.historicView ||
+      !props.pair ||
+      !props.timeframe ||
+      hasDataset.value ||
+      isLoadingDataset.value ||
+      botStore.activeBot.candleDataStatus !== LoadingStatus.success ||
+      emptyCandleRetries.value >= EMPTY_CANDLE_RETRY_LIMIT
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      emptyCandleRetries.value += 1;
+      refresh();
+    }, EMPTY_CANDLE_RETRY_DELAY_MS);
+    onCleanup(() => window.clearTimeout(timer));
+  },
+);
 
 function assignFirstPair() {
   const [firstPair] = props.availablePairs;
@@ -350,6 +391,15 @@ watch(
           <UProgress v-if="isLoadingDataset" class="m-5 w-5 h-5" label="Spinning" />
           <div v-else class="text-lg">
             {{ noDatasetText }}
+            <UButton
+              v-if="botStore.activeBot.candleDataStatus === LoadingStatus.success"
+              size="xs"
+              variant="outline"
+              class="ml-2"
+              @click="retryEmptyCandles"
+            >
+              Retry
+            </UButton>
           </div>
           <p v-if="botStore.activeBot.historyTakesLonger">
             This is taking longer than expected ... Hold on ...
